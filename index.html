@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MU Puzzle — Gödel, Escher, Bach</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ── Variables ─────────────────────────────────────────────────────────── */
+    :root {
+      --bg:            #09090f;
+      --surface:       #111120;
+      --surface2:      #191928;
+      --surface3:      #222234;
+      --accent:        #7c5af5;
+      --accent-light:  #a78bfa;
+      --accent-dim:    rgba(124, 90, 245, 0.14);
+      --cyan:          #22d3ee;
+      --cyan-dim:      rgba(34, 211, 238, 0.14);
+      --text:          #e2e8f0;
+      --text-dim:      #94a3b8;
+      --text-muted:    #475569;
+      --red:           #f87171;
+      --red-dim:       rgba(248, 113, 113, 0.1);
+      --border:        rgba(255, 255, 255, 0.07);
+      --border-accent: rgba(124, 90, 245, 0.35);
+      --glow:          rgba(124, 90, 245, 0.22);
+      --r:             14px;
+      --rsm:           8px;
+      --transition:    0.2s ease;
+    }
+
+    /* ── Reset ─────────────────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Dot-grid background ───────────────────────────────────────────────── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: radial-gradient(rgba(124, 90, 245, 0.12) 1px, transparent 1px);
+      background-size: 30px 30px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Layout ────────────────────────────────────────────────────────────── */
+    .page {
+      position: relative; z-index: 1;
+      max-width: 740px;
+      margin: 0 auto;
+      padding: 3rem 1.25rem 6rem;
+    }
+
+    /* ── Header ────────────────────────────────────────────────────────────── */
+    .header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+    .logo {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: clamp(2.25rem, 8vw, 4rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1;
+      margin-bottom: 0.5rem;
+      user-select: none;
+    }
+    .logo .lm { color: var(--text-dim); }
+    .logo .li { color: var(--accent-light); }
+    .logo .lu {
+      color: var(--cyan);
+      filter: drop-shadow(0 0 18px rgba(34, 211, 238, 0.55));
+    }
+    .header-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      letter-spacing: 0.05em;
+    }
+
+    /* ── Card ──────────────────────────────────────────────────────────────── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+    }
+    .sec-label {
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+    }
+
+    /* ── Current String Card ───────────────────────────────────────────────── */
+    .current-card {
+      background: linear-gradient(155deg, #0d0d20 0%, #131330 100%);
+      border-color: var(--border-accent);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .current-card::before {
+      content: '';
+      position: absolute;
+      top: -40%; left: 50%;
+      transform: translateX(-50%);
+      width: 340px; height: 340px;
+      background: radial-gradient(circle, var(--glow) 0%, transparent 65%);
+      pointer-events: none;
+    }
+    #currentDisplay {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: clamp(2rem, 10vw, 3.75rem);
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      min-height: 1.3em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      word-break: break-all;
+      position: relative; z-index: 1;
+      transition: opacity 0.12s ease;
+    }
+    #currentDisplay.flash { opacity: 0; }
+    #currentDisplay .cm { color: var(--text-dim); }
+    #currentDisplay .ci { color: var(--accent-light); }
+    #currentDisplay .cu {
+      color: var(--cyan);
+      filter: drop-shadow(0 0 6px rgba(34, 211, 238, 0.5));
+    }
+    .current-meta {
+      display: flex; gap: 0.625rem;
+      justify-content: center;
+      margin-top: 0.875rem;
+      position: relative; z-index: 1;
+    }
+    .pill {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.2rem 0.75rem;
+      font-size: 0.7rem;
+      color: var(--text-dim);
+    }
+
+    /* ── Rule Buttons ──────────────────────────────────────────────────────── */
+    .rules-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+    .rule-btn {
+      position: relative; overflow: hidden;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--rsm);
+      padding: 1rem 1rem 0.875rem;
+      text-align: left;
+      color: inherit;
+      font-family: inherit;
+      cursor: pointer;
+      transition: border-color var(--transition), transform var(--transition),
+                  box-shadow var(--transition), opacity var(--transition);
+    }
+    .rule-btn::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, var(--accent), var(--cyan));
+      opacity: 0;
+      transition: opacity var(--transition);
+    }
+    .rule-btn:not(:disabled):hover {
+      border-color: var(--border-accent);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 28px rgba(124, 90, 245, 0.22);
+    }
+    .rule-btn:not(:disabled):hover::after { opacity: 0.07; }
+    .rule-btn:not(:disabled):active { transform: translateY(0); }
+    .rule-btn:not(:disabled):active::after { opacity: 0.14; }
+    .rule-btn:disabled { opacity: 0.28; cursor: not-allowed; }
+    .rule-btn > * { position: relative; z-index: 1; }
+    .rule-tag {
+      display: block;
+      font-size: 0.575rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent-light);
+      margin-bottom: 0.45rem;
+    }
+    .rule-formula {
+      display: block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.9375rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 0.35rem;
+    }
+    .rule-desc {
+      display: block;
+      font-size: 0.7rem;
+      color: var(--text-dim);
+      line-height: 1.55;
+    }
+
+    /* ── Action Buttons ────────────────────────────────────────────────────── */
+    .actions-row { display: flex; gap: 0.75rem; }
+    .act-btn {
+      flex: 1;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--rsm);
+      padding: 0.65rem 1rem;
+      color: var(--text-dim);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+    .act-btn:hover { background: var(--surface3); color: var(--text); }
+    .act-btn.danger { border-color: rgba(248,113,113,0.2); color: var(--red); }
+    .act-btn.danger:hover { background: var(--red-dim); border-color: rgba(248,113,113,0.4); }
+
+    /* ── History ────────────────────────────────────────────────────────────── */
+    .history-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.875rem;
+    }
+    .count-badge {
+      background: var(--surface3);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.15rem 0.6rem;
+      font-size: 0.65rem;
+      color: var(--text-dim);
+    }
+    #historyList {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+    .empty-state {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      padding: 1.5rem 0;
+    }
+
+    /* ── History Item ────────────────────────────────────────────────────────── */
+    .h-item {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--rsm);
+      overflow: hidden;
+      transition: border-color var(--transition);
+    }
+    .h-item:not(.h-current):hover { border-color: rgba(124,90,245,0.28); }
+    .h-item.h-current {
+      border-color: var(--border-accent);
+      background: linear-gradient(135deg, rgba(124,90,245,0.1), var(--surface2));
+    }
+    .h-main {
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+      padding: 0.6rem 0.875rem;
+      cursor: pointer;
+      user-select: none;
+    }
+    .h-item:not(.h-current) .h-main:hover { background: rgba(255,255,255,0.025); }
+    .h-item.h-current .h-main { cursor: default; }
+    .h-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.625rem;
+      color: var(--text-muted);
+      min-width: 22px;
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .h-str {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.9rem;
+      font-weight: 600;
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .h-str .cm { color: var(--text-dim); }
+    .h-str .ci { color: var(--accent-light); }
+    .h-str .cu { color: var(--cyan); }
+    .h-badges {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      flex-shrink: 0;
+    }
+    .h-cur-badge {
+      font-size: 0.5rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: var(--accent);
+      color: #fff;
+      padding: 0.15rem 0.45rem;
+      border-radius: 3px;
+    }
+    .h-path-btn {
+      background: var(--surface3);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.575rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 0.2rem 0.5rem;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .h-path-btn:hover { color: var(--text-dim); }
+    .h-path-btn.open {
+      background: var(--accent-dim);
+      border-color: var(--border-accent);
+      color: var(--accent-light);
+    }
+
+    /* ── Path Reveal ─────────────────────────────────────────────────────────── */
+    .h-path {
+      border-top: 1px solid var(--border);
+      padding: 0.7rem 0.875rem;
+      overflow-x: auto;
+      display: none;
+    }
+    .h-path.open { display: block; }
+    .path-steps {
+      display: flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 0;
+      min-width: max-content;
+    }
+    .path-node { display: flex; align-items: center; }
+    .pstr {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      background: var(--surface3);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.2rem 0.5rem;
+      white-space: nowrap;
+    }
+    .pstr .cm { color: var(--text-dim); }
+    .pstr .ci { color: var(--accent-light); }
+    .pstr .cu { color: var(--cyan); }
+    .path-arrow {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 0 6px;
+      color: var(--text-muted);
+      font-size: 0.7rem;
+    }
+    .prule {
+      background: var(--accent-dim);
+      border: 1px solid var(--border-accent);
+      color: var(--accent-light);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.575rem;
+      font-weight: 700;
+      padding: 0.1rem 0.3rem;
+      border-radius: 3px;
+    }
+
+    /* ── Toast ───────────────────────────────────────────────────────────────── */
+    .toast {
+      position: fixed;
+      bottom: 1.75rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(calc(100% + 2rem));
+      background: var(--surface3);
+      border: 1px solid var(--border-accent);
+      border-radius: 999px;
+      padding: 0.55rem 1.25rem;
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      white-space: nowrap;
+      pointer-events: none;
+      transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 999;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* ── Animations ──────────────────────────────────────────────────────────── */
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .h-item.new { animation: slideDown 0.28s ease forwards; }
+
+    /* ── Responsive ──────────────────────────────────────────────────────────── */
+    @media (max-width: 520px) {
+      .rules-grid { grid-template-columns: 1fr; }
+      .actions-row { flex-direction: column; }
+      .page { padding-top: 2rem; }
+      .rule-formula { font-size: 0.8375rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+
+    <!-- Header -->
+    <header class="header">
+      <div class="logo">
+        <span class="lm">M</span><span class="li">I</span>
+        <span style="color:var(--text-muted);font-size:0.65em;vertical-align:middle;margin:0 0.2em">→</span>
+        <span class="lm">M</span><span class="lu">U</span><span style="color:var(--text-muted);font-size:0.55em;vertical-align:super">?</span>
+      </div>
+      <p class="header-sub">Gödel, Escher, Bach &nbsp;·&nbsp; Douglas Hofstadter</p>
+    </header>
+
+    <!-- Current String -->
+    <div class="card current-card">
+      <div class="sec-label">Current String</div>
+      <div id="currentDisplay"></div>
+      <div class="current-meta">
+        <span class="pill" id="metaStep">Step 0</span>
+        <span class="pill" id="metaLen">Length: 2</span>
+      </div>
+    </div>
+
+    <!-- Rules -->
+    <div class="card">
+      <div class="sec-label">Apply a Rule</div>
+      <div class="rules-grid">
+        <button class="rule-btn" id="btn1" onclick="applyRule(1)">
+          <span class="rule-tag">Rule I</span>
+          <span class="rule-formula">…I → …IU</span>
+          <span class="rule-desc">If the string ends in I, append U</span>
+        </button>
+        <button class="rule-btn" id="btn2" onclick="applyRule(2)">
+          <span class="rule-tag">Rule II</span>
+          <span class="rule-formula">Mx → Mxx</span>
+          <span class="rule-desc">Double everything after the M</span>
+        </button>
+        <button class="rule-btn" id="btn3" onclick="applyRule(3)">
+          <span class="rule-tag">Rule III</span>
+          <span class="rule-formula">…III… → …U…</span>
+          <span class="rule-desc">Replace the first III with U</span>
+        </button>
+        <button class="rule-btn" id="btn4" onclick="applyRule(4)">
+          <span class="rule-tag">Rule IV</span>
+          <span class="rule-formula">…UU… → …</span>
+          <span class="rule-desc">Remove the first UU</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="card" style="padding: 1rem 1.5rem;">
+      <div class="actions-row">
+        <button class="act-btn" onclick="startOver()">↩&nbsp; Start Over</button>
+        <button class="act-btn danger" onclick="confirmClear()">✕&nbsp; Clear Everything</button>
+      </div>
+    </div>
+
+    <!-- History -->
+    <div class="card">
+      <div class="history-header">
+        <div class="sec-label" style="margin-bottom:0">History</div>
+        <span class="count-badge" id="histCount"></span>
+      </div>
+      <div id="historyList"></div>
+    </div>
+
+  </div><!-- /page -->
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    /* ── Constants ──────────────────────────────────────────────────────── */
+    const STORAGE_KEY = 'mu-puzzle-v2';
+
+    const RULES = {
+      1: {
+        can:   s => s.endsWith('I'),
+        apply: s => s + 'U',
+      },
+      2: {
+        can:   s => s.length > 1,          // Mx where x is non-empty
+        apply: s => 'M' + s.slice(1) + s.slice(1),
+      },
+      3: {
+        can:   s => s.includes('III'),
+        apply: s => s.replace('III', 'U'),
+      },
+      4: {
+        can:   s => s.includes('UU'),
+        apply: s => s.replace('UU', ''),
+      },
+    };
+
+    /* ── State ──────────────────────────────────────────────────────────── */
+    let state;
+    let openPathId = null;   // which history item has its path revealed
+
+    function makeInitial() {
+      return {
+        nodes:     [{ id: 0, string: 'MI', parentId: null, rule: null }],
+        currentId: 0,
+        nextId:    1,
+      };
+    }
+
+    function load() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) { state = JSON.parse(raw); return; }
+      } catch (_) {}
+      state = makeInitial();
+    }
+
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    /* ── Helpers ────────────────────────────────────────────────────────── */
+    const getNode   = id  => state.nodes.find(n => n.id === id);
+    const getCurrent = () => getNode(state.currentId);
+
+    function getPath(nodeId) {
+      const path = [];
+      let cur = getNode(nodeId);
+      while (cur) {
+        path.unshift(cur);
+        if (cur.parentId === null) break;
+        cur = getNode(cur.parentId);
+      }
+      return path;
+    }
+
+    // Returns an HTML string with M/I/U colored spans
+    function colorize(str, spanClass) {
+      const pfx = spanClass ? spanClass + ' ' : '';
+      return [...str].map(ch => {
+        const c = ch === 'M' ? 'cm' : ch === 'I' ? 'ci' : ch === 'U' ? 'cu' : '';
+        return c ? `<span class="${pfx}${c}">${ch}</span>` : ch;
+      }).join('');
+    }
+
+    /* ── Actions ────────────────────────────────────────────────────────── */
+    function applyRule(ruleNum) {
+      const node = getCurrent();
+      const rule = RULES[ruleNum];
+      if (!rule.can(node.string)) {
+        showToast('Rule ' + ruleNum + ' cannot be applied here');
+        return;
+      }
+      const newStr  = rule.apply(node.string);
+      const newNode = { id: state.nextId++, string: newStr, parentId: node.id, rule: ruleNum };
+      state.nodes.push(newNode);
+      state.currentId = newNode.id;
+      save();
+      flashCurrent();
+      render(newNode.id);
+    }
+
+    function startOver() {
+      state.currentId = 0;
+      save();
+      render();
+      showToast('Back to the beginning — MI');
+    }
+
+    function confirmClear() {
+      if (confirm('Wipe all history and start completely fresh?')) {
+        state      = makeInitial();
+        openPathId = null;
+        save();
+        render();
+        showToast('All clear — fresh start!');
+      }
+    }
+
+    function selectNode(id) {
+      if (id === state.currentId) return;
+      state.currentId = id;
+      save();
+      render();
+      showToast('Continuing from: ' + getNode(id).string);
+    }
+
+    /* ── Flash animation ────────────────────────────────────────────────── */
+    function flashCurrent() {
+      const el = document.getElementById('currentDisplay');
+      el.classList.add('flash');
+      requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove('flash')));
+    }
+
+    /* ── Render ─────────────────────────────────────────────────────────── */
+    function render(newNodeId = null) {
+      renderCurrent();
+      renderButtons();
+      renderHistory(newNodeId);
+    }
+
+    function renderCurrent() {
+      const node = getCurrent();
+      const depth = getPath(node.id).length - 1;
+      document.getElementById('currentDisplay').innerHTML = colorize(node.string);
+      document.getElementById('metaStep').textContent  = 'Step ' + depth;
+      document.getElementById('metaLen').textContent   = 'Length: ' + node.string.length;
+    }
+
+    function renderButtons() {
+      const s = getCurrent().string;
+      for (const num of [1, 2, 3, 4]) {
+        document.getElementById('btn' + num).disabled = !RULES[num].can(s);
+      }
+    }
+
+    function renderHistory(newNodeId) {
+      const list  = document.getElementById('historyList');
+      const total = state.nodes.length;
+      document.getElementById('histCount').textContent =
+        total + ' string' + (total !== 1 ? 's' : '');
+
+      // Newest first
+      const nodes = [...state.nodes].reverse();
+
+      list.innerHTML = '';
+
+      if (total === 0) {
+        list.innerHTML = '<div class="empty-state">No strings yet.</div>';
+        return;
+      }
+
+      nodes.forEach(node => {
+        const isCurrent = node.id === state.currentId;
+        const isNew     = node.id === newNodeId;
+        const path      = getPath(node.id);
+        const hasPath   = path.length > 1;
+        const pathOpen  = openPathId === node.id;
+
+        /* Item wrapper */
+        const item = document.createElement('div');
+        item.className = 'h-item' + (isCurrent ? ' h-current' : '') + (isNew ? ' new' : '');
+
+        /* ── Main row ── */
+        const main = document.createElement('div');
+        main.className = 'h-main';
+        if (!isCurrent) main.onclick = () => selectNode(node.id);
+
+        // Creation number
+        const num = document.createElement('span');
+        num.className   = 'h-num';
+        num.textContent = String(node.id + 1).padStart(2, '0');
+
+        // Colored string
+        const strEl = document.createElement('span');
+        strEl.className = 'h-str';
+        strEl.innerHTML = colorize(node.string);
+
+        // Badges
+        const badges = document.createElement('div');
+        badges.className = 'h-badges';
+
+        if (isCurrent) {
+          const cb = document.createElement('span');
+          cb.className   = 'h-cur-badge';
+          cb.textContent = 'current';
+          badges.appendChild(cb);
+        }
+
+        if (hasPath) {
+          const pb = document.createElement('button');
+          pb.className   = 'h-path-btn' + (pathOpen ? ' open' : '');
+          pb.textContent = pathOpen ? '▲ path' : '▼ path';
+          pb.onclick     = e => {
+            e.stopPropagation();
+            openPathId = pathOpen ? null : node.id;
+            render();
+          };
+          badges.appendChild(pb);
+        }
+
+        main.appendChild(num);
+        main.appendChild(strEl);
+        main.appendChild(badges);
+        item.appendChild(main);
+
+        /* ── Path section ── */
+        if (hasPath && pathOpen) {
+          const pathEl = document.createElement('div');
+          pathEl.className = 'h-path open';
+
+          const steps = document.createElement('div');
+          steps.className = 'path-steps';
+
+          path.forEach((step, i) => {
+            const nodeEl = document.createElement('div');
+            nodeEl.className = 'path-node';
+
+            const sEl = document.createElement('span');
+            sEl.className = 'pstr';
+            sEl.innerHTML = colorize(step.string);
+            nodeEl.appendChild(sEl);
+
+            if (i < path.length - 1) {
+              const arr = document.createElement('div');
+              arr.className = 'path-arrow';
+
+              const rb = document.createElement('span');
+              rb.className   = 'prule';
+              rb.textContent = 'R' + path[i + 1].rule;
+              arr.appendChild(rb);
+              arr.appendChild(document.createTextNode(' →'));
+              nodeEl.appendChild(arr);
+            }
+
+            steps.appendChild(nodeEl);
+          });
+
+          pathEl.appendChild(steps);
+          item.appendChild(pathEl);
+        }
+
+        list.appendChild(item);
+      });
+    }
+
+    /* ── Toast ──────────────────────────────────────────────────────────── */
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    /* ── Boot ───────────────────────────────────────────────────────────── */
+    load();
+    render();
+
+    // Expose to onclick attributes
+    window.applyRule    = applyRule;
+    window.startOver    = startOver;
+    window.confirmClear = confirmClear;
+
+  })();
+  </script>
+</body>
+</html>
