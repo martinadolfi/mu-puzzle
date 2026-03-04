@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MU Puzzle</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app">
+    <header>
+      <h1>MU Puzzle</h1>
+      <p class="subtitle">from <em>G&ouml;del, Escher, Bach</em></p>
+    </header>
+
+    <section id="current-string-section">
+      <div class="label">Current String</div>
+      <div id="current-string" class="mu-string"></div>
+    </section>
+
+    <section id="rules-section">
+      <div class="label">Apply a Rule</div>
+      <div id="rules">
+        <button class="rule-btn" data-rule="1" disabled>
+          <span class="rule-number">I</span>
+          <span class="rule-desc">x<b>I</b> &rarr; x<b>IU</b></span>
+        </button>
+        <button class="rule-btn" data-rule="2" disabled>
+          <span class="rule-number">II</span>
+          <span class="rule-desc">M<b>x</b> &rarr; M<b>xx</b></span>
+        </button>
+        <button class="rule-btn" data-rule="3" disabled>
+          <span class="rule-number">III</span>
+          <span class="rule-desc"><b>III</b> &rarr; <b>U</b></span>
+        </button>
+        <button class="rule-btn" data-rule="4" disabled>
+          <span class="rule-number">IV</span>
+          <span class="rule-desc"><b>UU</b> &rarr; <em>(remove)</em></span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Modal for choosing where to apply Rule 3 or 4 -->
+    <div id="modal-overlay" class="hidden">
+      <div id="modal">
+        <div id="modal-title">Choose where to apply the rule</div>
+        <div id="modal-options"></div>
+        <button id="modal-cancel">Cancel</button>
+      </div>
+    </div>
+
+    <section id="actions-section">
+      <button id="btn-restart" title="Back to MI">Restart from MI</button>
+      <button id="btn-clear" title="Clear everything including saved progress">Clear All</button>
+    </section>
+
+    <section id="history-section">
+      <div class="label">Collected Strings <span id="history-count"></span></div>
+      <div id="history-list"></div>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

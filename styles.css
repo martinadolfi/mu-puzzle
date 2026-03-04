@@ -1,0 +1,436 @@
+/* ── Reset & Base ──────────────────────────────────── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --bg: #0f1117;
+  --surface: #1a1d27;
+  --surface-hover: #242838;
+  --border: #2e3346;
+  --text: #e4e6f0;
+  --text-dim: #8b8fa6;
+  --accent: #6c72cb;
+  --accent-glow: rgba(108, 114, 203, 0.35);
+  --green: #4ade80;
+  --red: #f87171;
+  --orange: #fbbf24;
+  --radius: 10px;
+  --transition: 0.2s ease;
+}
+
+html {
+  font-size: 16px;
+}
+
+body {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  padding: 2rem 1rem 4rem;
+  line-height: 1.5;
+}
+
+#app {
+  width: 100%;
+  max-width: 640px;
+}
+
+/* ── Header ───────────────────────────────────────── */
+header {
+  text-align: center;
+  margin-bottom: 2.5rem;
+}
+
+header h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  background: linear-gradient(135deg, var(--accent), #cb72a0);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+header .subtitle {
+  color: var(--text-dim);
+  font-size: 0.85rem;
+  margin-top: 0.25rem;
+}
+
+/* ── Section labels ───────────────────────────────── */
+.label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-dim);
+  margin-bottom: 0.6rem;
+}
+
+section {
+  margin-bottom: 1.8rem;
+}
+
+/* ── Current String ───────────────────────────────── */
+#current-string {
+  font-family: "JetBrains Mono", "Fira Code", "Consolas", monospace;
+  font-size: 2.2rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  padding: 1.2rem 1.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  text-align: center;
+  min-height: 4.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--transition);
+  word-break: break-all;
+}
+
+#current-string .char-M {
+  color: var(--accent);
+}
+
+#current-string .char-I {
+  color: var(--green);
+}
+
+#current-string .char-U {
+  color: var(--orange);
+}
+
+/* ── Rule Buttons ─────────────────────────────────── */
+#rules {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}
+
+.rule-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.8rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all var(--transition);
+  text-align: left;
+}
+
+.rule-btn:not(:disabled):hover {
+  background: var(--surface-hover);
+  border-color: var(--accent);
+  box-shadow: 0 0 12px var(--accent-glow);
+  transform: translateY(-1px);
+}
+
+.rule-btn:not(:disabled):active {
+  transform: translateY(0);
+}
+
+.rule-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.rule-number {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.7rem;
+  font-weight: 700;
+  background: var(--accent);
+  color: #fff;
+  padding: 0.15rem 0.45rem;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.rule-desc {
+  font-size: 0.82rem;
+  color: var(--text-dim);
+}
+
+.rule-desc b {
+  color: var(--text);
+}
+
+/* ── Action Buttons ───────────────────────────────── */
+#actions-section {
+  display: flex;
+  gap: 0.6rem;
+}
+
+#btn-restart,
+#btn-clear {
+  flex: 1;
+  padding: 0.6rem 1rem;
+  border-radius: var(--radius);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  transition: all var(--transition);
+}
+
+#btn-restart {
+  background: var(--surface);
+  color: var(--text);
+}
+
+#btn-restart:hover {
+  background: var(--surface-hover);
+  border-color: var(--accent);
+}
+
+#btn-clear {
+  background: transparent;
+  color: var(--red);
+  border-color: rgba(248, 113, 113, 0.3);
+}
+
+#btn-clear:hover {
+  background: rgba(248, 113, 113, 0.1);
+  border-color: var(--red);
+}
+
+/* ── History ──────────────────────────────────────── */
+#history-count {
+  font-weight: 400;
+  color: var(--text-dim);
+}
+
+#history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.history-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition: all var(--transition);
+}
+
+.history-item.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 8px var(--accent-glow);
+}
+
+.history-row {
+  display: flex;
+  align-items: center;
+  padding: 0.55rem 0.9rem;
+  cursor: pointer;
+  gap: 0.75rem;
+  transition: background var(--transition);
+}
+
+.history-row:hover {
+  background: var(--surface-hover);
+}
+
+.history-string {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  flex: 1;
+  word-break: break-all;
+}
+
+.history-string .char-M { color: var(--accent); }
+.history-string .char-I { color: var(--green); }
+.history-string .char-U { color: var(--orange); }
+
+.history-badge {
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: var(--text-dim);
+  background: rgba(255,255,255,0.06);
+  padding: 0.15rem 0.5rem;
+  border-radius: 100px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.history-toggle {
+  color: var(--text-dim);
+  font-size: 0.75rem;
+  flex-shrink: 0;
+  transition: transform var(--transition);
+  user-select: none;
+}
+
+.history-item.expanded .history-toggle {
+  transform: rotate(90deg);
+}
+
+.history-path {
+  display: none;
+  padding: 0 0.9rem 0.7rem;
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  line-height: 1.8;
+}
+
+.history-item.expanded .history-path {
+  display: block;
+  animation: slideDown 0.2s ease;
+}
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.path-step {
+  font-family: "JetBrains Mono", monospace;
+  display: inline-block;
+}
+
+.path-arrow {
+  margin: 0 0.3rem;
+  color: var(--accent);
+}
+
+.path-rule {
+  font-size: 0.6rem;
+  vertical-align: super;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* ── Modal ────────────────────────────────────────── */
+#modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  backdrop-filter: blur(4px);
+  animation: fadeIn 0.15s ease;
+}
+
+#modal-overlay.hidden {
+  display: none;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+#modal {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  max-width: 500px;
+  width: 90%;
+  max-height: 70vh;
+  overflow-y: auto;
+  animation: scaleIn 0.2s ease;
+}
+
+@keyframes scaleIn {
+  from { transform: scale(0.95); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+#modal-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+  color: var(--text);
+}
+
+#modal-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+}
+
+.modal-option {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.9rem;
+  letter-spacing: 0.06em;
+  padding: 0.6rem 0.8rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  cursor: pointer;
+  transition: all var(--transition);
+  text-align: left;
+  word-break: break-all;
+}
+
+.modal-option:hover {
+  border-color: var(--accent);
+  background: var(--surface-hover);
+}
+
+.modal-option .highlight {
+  color: var(--accent);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+#modal-cancel {
+  width: 100%;
+  padding: 0.5rem;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text-dim);
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+
+#modal-cancel:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+/* ── Pulse animation on new string ────────────────── */
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 var(--accent-glow); }
+  70% { box-shadow: 0 0 0 10px rgba(108, 114, 203, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(108, 114, 203, 0); }
+}
+
+.pulse {
+  animation: pulse 0.5s ease;
+}
+
+/* ── Responsive ───────────────────────────────────── */
+@media (max-width: 480px) {
+  #rules {
+    grid-template-columns: 1fr;
+  }
+
+  #current-string {
+    font-size: 1.6rem;
+  }
+}
